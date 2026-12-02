@@ -62,4 +62,5 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 await StoreRoles.InitializeAsync(app.Services, app.Configuration);
+
 app.Run();

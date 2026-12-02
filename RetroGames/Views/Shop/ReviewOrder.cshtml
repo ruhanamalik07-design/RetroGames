@@ -1,20 +1,42 @@
-﻿@model RetroGames.Models.Order
+﻿
+@model RetroGames.Models.Order
 
 @{
-    ViewData["Title"] = "Review order";
+    ViewData["Title"] = "Review Order";
 }
 
-<h1>Review order</h1>
+<h1>Review Order</h1>
+
+<hr />
+
+<h3>Shipping Information</h3>
 
 <p>
-    <strong>Ship to</strong><br />
-    @Model.FirstName @Model.LastName<br />
-    @Model.Address<br />
+    @Model.FirstName @Model.LastName
+</p>
+
+<p>@Model.Address</p>
+
+<p>
     @Model.City, @Model.Province @Model.PostalCode
 </p>
 
-<p><strong>Items</strong> @Model.OrderDetails.Sum(line => line.Quantity)</p>
-<p><strong>Subtotal</strong> @Model.OrderTotal.ToString("C")</p>
-<p>Your order is pending.</p>
+<p>@Model.Phone</p>
 
-<a asp-action="Checkout" class="btn btn-outline-secondary">Back to checkout</a>
+<h3>Order Summary</h3>
+
+<p>
+    <strong>Total Items:</strong>
+    @(Model.OrderDetails?.Sum(item => item.Quantity) ?? 0)
+</p>
+
+<p>
+    <strong>Order Total:</strong>
+    @Model.OrderTotal.ToString("C")
+</p>
+
+<p>Your order is pending payment.</p>
+
+<a asp-action="Checkout" class="btn btn-secondary">
+    Back to Checkout
+</a>

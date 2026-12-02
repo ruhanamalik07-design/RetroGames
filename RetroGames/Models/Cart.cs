@@ -1,9 +1,16 @@
-﻿namespace RetroGames.Models;
-
-public class Cart
+﻿
+namespace RetroGames.Models
 {
-    public int Id { get; set; }
-    public Guid SessionKey { get; set; }
-    public int ProductId { get; set; }
-    public Product Product { get; set; } = null!;
+    public class Cart
+    {
+        public int Id { get; set; }
+        public int ProductId { get; set; }
+        public required string CustomerId { get; set; }
+        public int Quantity { get; set; }
+        public DateTime DateCreated { get; set; }
+        public double Price { get; set; }
+
+        // Reference to parent
+        public Product Product { get; set; } = null!;
+    }
 }

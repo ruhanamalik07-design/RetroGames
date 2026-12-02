@@ -1,7 +1,6 @@
-﻿using RetroGames.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace RetroGameStore.Models
+namespace RetroGames.Models
 {
     public class Order
     {
@@ -16,41 +15,39 @@ namespace RetroGameStore.Models
         [Required]
         [Display(Name = "First Name")]
         [MaxLength(50)]
-        public string FirstName { get; set; }
+        public string FirstName { get; set; } = "";
 
         [Required]
         [Display(Name = "Last Name")]
         [MaxLength(50)]
-        public string LastName { get; set; }
+        public string LastName { get; set; } = "";
 
         [Required]
         [MaxLength(255)]
-        public string Address { get; set; }
+        public string Address { get; set; } = "";
 
         [Required]
         [MaxLength(50)]
-        public string City { get; set; }
+        public string City { get; set; } = "";
 
         [Required]
         [MaxLength(2)]
-        public string Province { get; set; }
+        public string Province { get; set; } = "";
 
         [Required]
         [MaxLength(10)]
         [Display(Name = "Postal Code")]
-        public string PostalCode { get; set; }
+        public string PostalCode { get; set; } = "";
 
         [Required]
         [MaxLength(15)]
-        public string Phone { get; set; }
+        public string Phone { get; set; } = "";
 
         [Required]
         [Display(Name = "Email")]
         [MaxLength(100)]
-        public string CustomerId { get; set; }
+        public string CustomerId { get; set; } = "";
 
-        // child ref
         public List<OrderDetail>? OrderDetails { get; set; }
-
     }
 }

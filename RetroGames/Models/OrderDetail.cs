@@ -1,7 +1,7 @@
-﻿using RetroGames.Models;
+﻿
 using System.ComponentModel.DataAnnotations;
 
-namespace RetroGameStore.Models
+namespace RetroGames.Models
 {
     public class OrderDetail
     {
@@ -13,15 +13,14 @@ namespace RetroGameStore.Models
         [Required]
         public double Price { get; set; }
 
-        // FK
+        // Foreign keys
         [Required]
         public int OrderId { get; set; }
 
-        // FK
         [Required]
         public int ProductId { get; set; }
 
-        // parent refs
+        // Parent references
         public Order? Order { get; set; }
         public Product? Product { get; set; }
     }
