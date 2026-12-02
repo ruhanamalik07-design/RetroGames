@@ -1,38 +1,76 @@
-﻿@model IReadOnlyList<RetroGames.Models.CartLine>
+﻿@model IEnumerable<RetroGameStore.Models.Cart>
 
 @{
-    ViewData["Title"] = "Cart";
+    ViewData["Title"] = "Your Shopping Cart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    double total = 0;
 }
 
-<h1>Your cart</h1>
-@if (Model.Count == 0)
+<h1>Your Shopping Cart</h1>
+@if (Model.Count() == 0)
 {
-    <p>Your cart is empty.</p>
+    <h2>There are no items in your cart at the moment.</h2>
+    <a asp-action="Index" class="btn btn-primary">Start shopping</a>
 }
 else
 {
-    <table class="table">
+    <table class="table table-striped table-hover">
         <thead>
-            <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.Product)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Quantity)
+                </th>
+                <th>
+                    Product Image
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Price)
+                </th>
+                <th></th>
+            </tr>
         </thead>
         <tbody>
-            @foreach (var line in Model)
+            @foreach (var item in Model)
             {
                 <tr>
-                    <td>@line.Name</td>
-                    <td>@line.UnitPrice.ToString("C")</td>
-                    <td>@line.Quantity</td>
-                    <td>@line.Total.ToString("C")</td>
                     <td>
-                        <form asp-action="RemoveFromCart" method="post">
-                            <input type="hidden" name="productId" value="@line.ProductId" />
-                            <button type="submit" class="btn btn-outline-danger">Remove</button>
-                        </form>
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.Quantity)
+                    </td>
+                    <td>
+                        @if (item.Product.Photo != null)
+                        {
+                            <img src="~/img/product-uploads/@item.Product.Photo" alt="Product image" class="img-thumbnail" />
+                        }
+                    </td>
+                    <td>
+                        @String.Format("{0:c}", (item.Price * item.Quantity))
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                        <a asp-action="RemoveFromCart" asp-route-id="@item.Id" onclick="return confirm('Are you sure you want to remove this from your cart?')">Remove</a>
                     </td>
                 </tr>
+                total += (@item.Price * @item.Quantity);
             }
+
+            <tr>
+                <td colspan="3">
+                    <a asp-action="Index" class="btn btn-primary">Keep shopping</a>
+                </td>
+                <td>
+                    @String.Format("{0:c}", total)
+                </td>
+                <td class="text-end">
+                    <a asp-action="Checkout" class="btn btn-primary">Checkout</a>
+                </td>
+            </tr>
         </tbody>
     </table>
-    <p><strong>Total: @Model.Sum(line => line.Total).ToString("C")</strong></p>
 }
-<a asp-action="Index">Continue shopping</a>

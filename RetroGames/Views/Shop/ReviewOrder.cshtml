@@ -1,0 +1,20 @@
+﻿@model RetroGames.Models.Order
+
+@{
+    ViewData["Title"] = "Review order";
+}
+
+<h1>Review order</h1>
+
+<p>
+    <strong>Ship to</strong><br />
+    @Model.FirstName @Model.LastName<br />
+    @Model.Address<br />
+    @Model.City, @Model.Province @Model.PostalCode
+</p>
+
+<p><strong>Items</strong> @Model.OrderDetails.Sum(line => line.Quantity)</p>
+<p><strong>Subtotal</strong> @Model.OrderTotal.ToString("C")</p>
+<p>Your order is pending.</p>
+
+<a asp-action="Checkout" class="btn btn-outline-secondary">Back to checkout</a>
