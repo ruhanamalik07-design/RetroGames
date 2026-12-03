@@ -12,8 +12,8 @@ using RetroGames.Data;
 namespace RetroGames.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261202213733_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261203211449_InitialRetroGames")]
+    partial class InitialRetroGames
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
