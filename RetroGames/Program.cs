@@ -18,6 +18,12 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options => options.Cookie.HttpOnly = true);
 
+// Inject the Configuration info to the controllers so the ShopController() can read API keys from appsettings.json
+
+// Register IConfiguration instance
+
+builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))

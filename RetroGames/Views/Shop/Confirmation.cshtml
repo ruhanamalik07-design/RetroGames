@@ -1,0 +1,44 @@
+﻿@model RetroGames.Models.Order
+
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<h1>Order Confirmation</h1>
+
+<hr />
+
+<div class="alert alert-success">
+    Your payment was successful!
+</div>
+
+<p>Thank you for shopping at Retro Games.</p>
+
+<p>
+    <strong>Order Number:</strong>
+    @Model.OrderId
+</p>
+
+<p>
+    <strong>Order Date:</strong>
+    @Model.OrderDate.ToShortDateString()
+</p>
+
+<p>
+    <strong>Customer:</strong>
+    @Model.FirstName @Model.LastName
+</p>
+
+<p>
+    <strong>Total Items:</strong>
+    @(Model.OrderDetails?.Sum(item => item.Quantity) ?? 0)
+</p>
+
+<p>
+    <strong>Order Total:</strong>
+    @Model.OrderTotal.ToString("C")
+</p>
+
+<a asp-action="Index" class="btn btn-primary">
+    Continue Shopping
+</a>

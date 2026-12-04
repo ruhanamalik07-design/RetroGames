@@ -1,5 +1,4 @@
-﻿
-@model RetroGames.Models.Order
+﻿@model RetroGames.Models.Order
 
 @{
     ViewData["Title"] = "Review Order";
@@ -11,9 +10,7 @@
 
 <h3>Shipping Information</h3>
 
-<p>
-    @Model.FirstName @Model.LastName
-</p>
+<p>@Model.FirstName @Model.LastName</p>
 
 <p>@Model.Address</p>
 
@@ -37,6 +34,14 @@
 
 <p>Your order is pending payment.</p>
 
-<a asp-action="Checkout" class="btn btn-secondary">
-    Back to Checkout
-</a>
+<form asp-action="Payment" method="post">
+
+    <button type="submit" class="btn btn-success">
+        Pay Now
+    </button>
+
+    <a asp-action="Checkout" class="btn btn-secondary">
+        Back to Checkout
+    </a>
+
+</form>
