@@ -7,7 +7,7 @@ using RetroGames.Models;
 
 namespace RetroGames.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrator")]
     public class ProductsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -28,6 +28,7 @@ namespace RetroGames.Controllers
         }
 
         // GET: PRODUCTS/Details/5
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)

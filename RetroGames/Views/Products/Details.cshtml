@@ -59,5 +59,7 @@
     </form>
 </div>
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-controller="Shop"
+       asp-action="Browse"
+       asp-route-id="@Model.CategoryId">Back to Shop</a>
 </div>
