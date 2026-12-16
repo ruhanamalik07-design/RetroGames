@@ -313,7 +313,7 @@ namespace RetroGames.Controllers
             HttpContext.Session.Remove("StripeSessionId");
             HttpContext.Session.SetInt32("ItemCount", 0);
 
-            return RedirectToAction("Confirmation", new
+            return RedirectToAction("Details", "Orders", new
             {
                 id = order.OrderId
             });
