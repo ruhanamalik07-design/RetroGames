@@ -1,11 +1,12 @@
-﻿
-using System.Text.Json;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace RetroGames
 {
     public static class SessionExtensions
     {
-        // Store complex objects in a session variable
+        // Store complex objects in a session variable using JSON
+
         public static void SetObject<T>(
             this ISession session, string key, T value)
         {

@@ -1,12 +1,8 @@
-﻿
-using Humanizer;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RetroGames.Data;
 using RetroGames.Models;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Http;
 using Stripe;
 using Stripe.Checkout;
 
@@ -15,28 +11,21 @@ namespace RetroGames.Controllers
     public class ShopController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
-        // Configuration dependency needed to read Stripe Keys from appsettings.json or the secret key store
-
-        private IConfiguration _configuration;
-
-        // Connect to dB whenever this controller is used
-
-        // This controller uses Dependency Injection - it requires a db connection when it is created
-
-        public ShopController(ApplicationDbContext context, IConfiguration configuration)
-
+        public ShopController(
+            ApplicationDbContext context,
+            IConfiguration configuration)
         {
-
             _context = context;
-
             _configuration = configuration;
-
         }
+
         public IActionResult Index()
         {
             var categories = _context.Categories
-                .OrderBy(c => c.Name).ToList();
+                .OrderBy(c => c.Name)
+                .ToList();
 
             return View(categories);
         }
@@ -45,13 +34,15 @@ namespace RetroGames.Controllers
         {
             var products = _context.Products
                 .Where(p => p.CategoryId == id)
-                .OrderBy(p => p.Name).ToList();
+                .OrderBy(p => p.Name)
+                .ToList();
 
             return View(products);
         }
 
         [HttpPost]
-        public IActionResult AddToCart(int ProductId, int Quantity)
+        public IActionResult AddToCart(
+            int ProductId, int Quantity)
         {
             var product = _context.Products.Find(ProductId);
 
@@ -63,8 +54,8 @@ namespace RetroGames.Controllers
             var customerId = GetCustomerId();
 
             var cartItem = _context.Carts.SingleOrDefault(
-                c => c.ProductId == ProductId &&
-                c.CustomerId == customerId);
+                c => c.ProductId == ProductId
+                && c.CustomerId == customerId);
 
             if (cartItem != null)
             {
@@ -101,7 +92,8 @@ namespace RetroGames.Controllers
 
             var itemCount = cartItems.Sum(c => c.Quantity);
 
-            HttpContext.Session.SetInt32("ItemCount", itemCount);
+            HttpContext.Session.SetInt32(
+                "ItemCount", itemCount);
 
             return View(cartItems);
         }
@@ -116,7 +108,8 @@ namespace RetroGames.Controllers
                     "CustomerId", customerId);
             }
 
-            return HttpContext.Session.GetString("CustomerId")!;
+            return HttpContext.Session
+                .GetString("CustomerId")!;
         }
 
         [HttpPost]
@@ -125,9 +118,9 @@ namespace RetroGames.Controllers
         {
             var customerId = GetCustomerId();
 
-            var cartItem = _context.Carts.SingleOrDefault(
-                c => c.Id == id &&
-                c.CustomerId == customerId);
+            var cartItem = _context.Carts
+                .SingleOrDefault(c => c.Id == id
+                && c.CustomerId == customerId);
 
             if (cartItem != null)
             {
@@ -138,8 +131,8 @@ namespace RetroGames.Controllers
             return RedirectToAction("Cart");
         }
 
+        // GET: /Shop/Checkout
         [Authorize]
-        [HttpGet]
         public IActionResult Checkout()
         {
             var customerId = GetCustomerId();
@@ -150,9 +143,10 @@ namespace RetroGames.Controllers
                 return RedirectToAction("Cart");
             }
 
-            return View();
+            return View(new Order());
         }
 
+        // POST: /Shop/Checkout
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -172,7 +166,8 @@ namespace RetroGames.Controllers
             }
 
             order.OrderDate = DateTime.Now;
-            order.CustomerId = User.Identity.Name!;
+            order.CustomerId = User.Identity!.Name!;
+
             order.OrderTotal = cartItems.Sum(
                 c => c.Quantity * c.Price);
 
@@ -183,8 +178,8 @@ namespace RetroGames.Controllers
                 return View(order);
             }
 
-            order.OrderDetails = cartItems.Select(c =>
-                new OrderDetail
+            order.OrderDetails = cartItems.Select(
+                c => new OrderDetail
                 {
                     ProductId = c.ProductId,
                     Quantity = c.Quantity,
@@ -193,102 +188,126 @@ namespace RetroGames.Controllers
 
             HttpContext.Session.SetObject("Order", order);
 
-            return RedirectToAction("ReviewOrder");
+            return RedirectToAction("Payment");
         }
 
+        // GET: /Shop/Payment
         [Authorize]
-        public IActionResult ReviewOrder()
+        public IActionResult Payment()
         {
             var order = HttpContext.Session
                 .GetObject<Order>("Order");
 
             if (order == null ||
-                order.CustomerId != User.Identity.Name)
+                order.CustomerId != User.Identity!.Name)
             {
                 return RedirectToAction("Checkout");
             }
 
-            return View(order);
+            ViewBag.Total = order.OrderTotal;
+
+            ViewBag.PublishableKey = _configuration
+                .GetSection("Stripe")["PublishableKey"];
+
+            return View();
         }
+
+        // POST: /Shop/ProcessPayment
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Payment()
+        public IActionResult ProcessPayment()
         {
-            var order = HttpContext.Session.GetObject<Order>("Order");
+            var order = HttpContext.Session
+                .GetObject<Order>("Order");
 
             if (order == null ||
-                order.CustomerId != User.Identity.Name ||
+                order.CustomerId != User.Identity!.Name ||
                 order.OrderDetails == null ||
                 order.OrderDetails.Count == 0)
             {
                 return RedirectToAction("Checkout");
             }
 
-            StripeConfiguration.ApiKey =
-                _configuration["Stripe:SecretKey"];
+            var orderTotal = order.OrderTotal;
+
+            StripeConfiguration.ApiKey = _configuration
+                .GetSection("Stripe")["SecretKey"];
 
             var options = new SessionCreateOptions
             {
-                Mode = "payment",
+                AllowedPaymentMethodTypes = new List<string>
+                {
+                    "card"
+                },
 
-                SuccessUrl = Url.Action(
-                    "PaymentSuccess", "Shop", null, Request.Scheme)
-                    + "?sessionId={CHECKOUT_SESSION_ID}",
-
-                CancelUrl = Url.Action(
-                    "ReviewOrder", "Shop", null, Request.Scheme),
-
-                LineItems = order.OrderDetails.Select(item =>
+                LineItems = new List<SessionLineItemOptions>
+                {
                     new SessionLineItemOptions
                     {
-                        Quantity = item.Quantity,
+                        Quantity = 1,
 
-                        PriceData = new SessionLineItemPriceDataOptions
-                        {
-                            Currency = "cad",
+                        PriceData =
+                            new SessionLineItemPriceDataOptions
+                            {
+                                UnitAmount =
+                                    (long)Math.Round(orderTotal * 100),
 
-                            UnitAmount = (long)Math.Round(item.Price * 100),
+                                Currency = "cad",
 
-                            ProductData =
-                                new SessionLineItemPriceDataProductDataOptions
-                                {
-                                    Name = _context.Products
-                                        .Find(item.ProductId)!.Name
-                                }
-                        }
-                    }).ToList()
+                                ProductData =
+                                    new SessionLineItemPriceDataProductDataOptions
+                                    {
+                                        Name = "Retro Video Game Store Purchase"
+                                    }
+                            }
+                    }
+                },
+
+                Mode = "payment",
+
+                SuccessUrl = "https://" + Request.Host
+                    + "/Shop/SaveOrder?sessionId={CHECKOUT_SESSION_ID}",
+
+                CancelUrl = "https://" + Request.Host
+                    + "/Shop/Cart"
             };
 
             var service = new SessionService();
+
             var session = service.Create(options);
 
             HttpContext.Session.SetString(
                 "StripeSessionId", session.Id);
 
-            return Redirect(session.Url);
+            Response.Headers.Location = session.Url;
+
+            return new StatusCodeResult(303);
         }
 
+        // GET: /Shop/SaveOrder
         [Authorize]
-        public IActionResult PaymentSuccess(string sessionId)
+        public IActionResult SaveOrder(string sessionId)
         {
-            var order = HttpContext.Session.GetObject<Order>("Order");
+            var order = HttpContext.Session
+                .GetObject<Order>("Order");
 
-            var savedSessionId =
-                HttpContext.Session.GetString("StripeSessionId");
+            var savedSessionId = HttpContext.Session
+                .GetString("StripeSessionId");
 
             if (order == null ||
-                order.CustomerId != User.Identity.Name ||
+                order.CustomerId != User.Identity!.Name ||
                 string.IsNullOrEmpty(sessionId) ||
                 sessionId != savedSessionId)
             {
                 return RedirectToAction("Cart");
             }
 
-            StripeConfiguration.ApiKey =
-                _configuration["Stripe:SecretKey"];
+            StripeConfiguration.ApiKey = _configuration
+                .GetSection("Stripe")["SecretKey"];
 
             var service = new SessionService();
+
             var session = service.Get(sessionId);
 
             if (session.PaymentStatus != "paid" ||
@@ -296,7 +315,7 @@ namespace RetroGames.Controllers
                 session.AmountTotal !=
                     (long)Math.Round(order.OrderTotal * 100))
             {
-                return RedirectToAction("ReviewOrder");
+                return RedirectToAction("Payment");
             }
 
             var customerId = GetCustomerId();
@@ -306,34 +325,21 @@ namespace RetroGames.Controllers
                 .ToList();
 
             _context.Orders.Add(order);
+
             _context.Carts.RemoveRange(cartItems);
+
             _context.SaveChanges();
 
             HttpContext.Session.Remove("Order");
+
             HttpContext.Session.Remove("StripeSessionId");
+
             HttpContext.Session.SetInt32("ItemCount", 0);
 
-            return RedirectToAction("Details", "Orders", new
-            {
-                id = order.OrderId
-            });
-        }
-
-        [Authorize]
-        public IActionResult Confirmation(int id)
-        {
-            var order = _context.Orders
-                .Include(o => o.OrderDetails)
-                .SingleOrDefault(o =>
-                    o.OrderId == id &&
-                    o.CustomerId == User.Identity.Name);
-
-            if (order == null)
-            {
-                return NotFound();
-            }
-
-            return View(order);
+            return RedirectToAction(
+                "Details",
+                "Orders",
+                new { id = order.OrderId });
         }
     }
 }

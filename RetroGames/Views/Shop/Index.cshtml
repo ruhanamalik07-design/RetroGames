@@ -1,32 +1,19 @@
-@model IEnumerable<RetroGames.Models.Category>
-
 @{
-    ViewData["Title"] = "Shop";
-    var categories = Model.ToList();
+    ViewData["Title"] = "Shop Our Store";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<section class="arcade-shop" aria-labelledby="shop-title">
-    <header class="shop-header">
-        <h1 id="shop-title">Shop games</h1>
-        <p>Browse by category.</p>
-    </header>
+<h1>Choose Any Category</h1>
 
-    @if (categories.Count == 0)
+<section class="row card-group">
+    @foreach (var c in Model)
     {
-        <p class="shop-empty">No categories are available yet.</p>
-    }
-    else
-    {
-        <ul class="category-grid">
-            @foreach (var category in categories)
-            {
-                <li>
-                    <a class="category-card" asp-action="Browse" asp-route-id="@category.Id">
-                        <span>@category.Name</span>
-                        <span class="category-arrow" aria-hidden="true">↗</span>
-                    </a>
-                </li>
-            }
-        </ul>
+        <div class="col-sm-6 col-lg-4 mb-3">
+            <div class="card mb-4 text-center h-100">
+                <div class="card-body">
+                    <a href="/Shop/Browse/@c.Id">@c.Name</a>
+                </div>
+            </div>
+        </div>
     }
 </section>

@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RetroGames.Models
 {
@@ -18,9 +17,10 @@ namespace RetroGames.Models
         public int CategoryId { get; set; }
 
         public string? Photo { get; set; }
+
         public string? Description { get; set; }
 
-        // Reference the parent class
+        // Reference to the parent category
         public Category? Category { get; set; }
     }
 }

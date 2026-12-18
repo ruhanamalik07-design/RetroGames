@@ -48,6 +48,7 @@ namespace RetroGames.Models
         [MaxLength(100)]
         public string CustomerId { get; set; } = "";
 
+        // Reference to child order details
         public List<OrderDetail>? OrderDetails { get; set; }
     }
 }

@@ -46,3 +46,21 @@ html {
 .site-footer a:focus-visible {
   color: #f9f6ff;
 }
+
+:root {
+    --bs-primary: #ff2a2a;
+    --bs-heading-color: #ff2a2a;
+}
+
+a {
+    color: var(--bs-primary);
+}
+
+body {
+    font-family: "Orbitron", sans-serif;
+    margin-bottom: 60px;
+}
+
+.img-thumbnail {
+    width: 75px;
+}
