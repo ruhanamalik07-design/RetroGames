@@ -1,33 +1,41 @@
-﻿
-@model IEnumerable<RetroGames.Models.Category>
+﻿@model IEnumerable<RetroGames.Models.Category>
 
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = "Index";
 }
 
-<h1>Pick a very cool category to browse our store</h1>
+<h1>Index</h1>
 
-<p><a asp-action="Create">Create New</a></p>
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
 
-@if (Model != null && Model.Any())
-{
-    <ul>
-        @foreach (var category in Model)
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
         {
-            <li>
-                <a asp-controller="Categories"
-                   asp-action="Browse"
-                   asp-route-categoryName="@category.Name">
-                    @category.Name
-                </a>
-                <a asp-action="Details" asp-route-id="@category.Id">Details</a> |
-                <a asp-action="Edit" asp-route-id="@category.Id">Edit</a> |
-                <a asp-action="Delete" asp-route-id="@category.Id">Delete</a>
-            </li>
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.Name)
+                </td>
+
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
         }
-    </ul>
-}
-else
-{
-    <p>No categories available.</p>
-}
+
+    </tbody>
+</table>

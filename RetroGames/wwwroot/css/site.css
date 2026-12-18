@@ -1,65 +1,71 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-.site-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  margin-bottom: 0;
-}
-
-.site-content {
-  flex: 1;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
-
-.site-footer a {
-  color: #c4a3ff;
-  text-underline-offset: .2em;
-}
-
-.site-footer a:hover,
-.site-footer a:focus-visible {
-  color: #f9f6ff;
-}
+/* --- Bootstrap variables --- */
 
 :root {
+    /* Main theme color */
     --bs-primary: #ff2a2a;
+    /* Colour of headings */
     --bs-heading-color: #ff2a2a;
 }
+
+/* Map link colour to main theme colour */
 
 a {
     color: var(--bs-primary);
 }
 
+/* Map primary button colours to main theme colour */
+
+.btn-primary {
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-bg: #cd2121;
+    --bs-btn-hover-border-color: #cd2121;
+    --bs-btn-active-bg: #ff9595;
+}
+
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
 body {
     font-family: "Orbitron", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
     margin-bottom: 60px;
 }
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* Image thumbnail */
 
 .img-thumbnail {
     width: 75px;

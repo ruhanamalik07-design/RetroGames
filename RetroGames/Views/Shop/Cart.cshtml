@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Your Shopping Cart";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
     double total = 0;
 }
 
@@ -13,31 +12,23 @@
 {
     <h2>There are no items in your cart at the moment.</h2>
 
-    <a asp-action="Index"
-       class="btn btn-primary">
-        Start shopping
-    </a>
+    <a asp-action="Index" class="btn btn-primary">Start shopping</a>
 }
 else
 {
     <table class="table table-striped table-hover">
-
         <thead>
             <tr>
                 <th>
                     @Html.DisplayNameFor(model => model.Product)
                 </th>
-
                 <th>
                     @Html.DisplayNameFor(model => model.Quantity)
                 </th>
-
                 <th>Product Image</th>
-
                 <th>
                     @Html.DisplayNameFor(model => model.Price)
                 </th>
-
                 <th></th>
             </tr>
         </thead>
@@ -51,9 +42,7 @@ else
                         <a asp-controller="Products"
                            asp-action="Details"
                            asp-route-id="@item.ProductId">
-
                             @item.Product.Name
-
                         </a>
                     </td>
 
@@ -71,8 +60,7 @@ else
                     </td>
 
                     <td>
-                        @String.Format("{0:c}",
-                            item.Price * item.Quantity)
+                        @String.Format("{0:c}", item.Price * item.Quantity)
                     </td>
 
                     <td>
@@ -81,11 +69,10 @@ else
                               method="post">
 
                             <button type="submit"
-                                    class="btn btn-danger"
+                                    class="btn btn-link p-0"
+                                    style="color: var(--bs-primary);"
                                     onclick="return confirm('Are you sure you want to remove this from your cart?')">
-
                                 Remove
-
                             </button>
 
                         </form>
@@ -97,14 +84,9 @@ else
 
             <tr>
                 <td colspan="3">
-
-                    <a asp-action="Index"
-                       class="btn btn-primary">
-
+                    <a asp-action="Index" class="btn btn-primary">
                         Keep shopping
-
                     </a>
-
                 </td>
 
                 <td>
@@ -112,15 +94,11 @@ else
                 </td>
 
                 <td class="text-end">
-
                     <a asp-controller="Shop"
                        asp-action="Checkout"
                        class="btn btn-primary">
-
                         Checkout
-
                     </a>
-
                 </td>
             </tr>
 
